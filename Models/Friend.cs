@@ -1,9 +1,15 @@
+using System.ComponentModel.DataAnnotations;
+
 public class Friend
 {
-    public int Id { get; set; }
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public string PhoneNumber { get; set; }
-    public string Gender { get; set; }
-    public DateOnly BirthDay { get; set; }
+    public int id { get; set; }
+    [Required]
+    public string firstName { get; set; }
+    [Required]
+    public string lastName { get; set; }
+    public string phoneNumber { get; set; }
+    public bool isFavorite { get; set; }
+    public string gender { get; set; }
+    public DateOnly birthDay { get; set; }
+    public string remark { get; set; }
 }
