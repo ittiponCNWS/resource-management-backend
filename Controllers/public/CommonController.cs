@@ -1,0 +1,28 @@
+using Microsoft.AspNetCore.Mvc;
+using MyApp.Namespace.Context;
+
+namespace MyApp.Namespace.CommonController
+{
+    [Route("api/common/")]
+    public class CommonController : ControllerBase
+    {
+        private AppDbContext appContext;
+
+        public CommonController(AppDbContext context)
+        {
+            appContext = context;
+        }
+
+        [HttpGet("page")]
+        public IActionResult getPage()
+        {
+            var pageObject = appContext.Pages.ToList();
+            if (pageObject == null)
+            {
+                return NotFound();
+            }
+            return Ok(pageObject); // returns 200 OK with JSON
+        }
+
+    }
+}
