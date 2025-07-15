@@ -1,7 +1,11 @@
 
+using System.ComponentModel.DataAnnotations;
+using System.Reflection;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.CodeAnalysis.Elfie.Serialization;
 using MyApp.Namespace.Context;
+using YourProject.Constants;
 
 namespace MyApp.Namespace.FriendController
 {
@@ -30,26 +34,84 @@ namespace MyApp.Namespace.FriendController
         {
             if (friend == null)
             {
-                Console.WriteLine($"Received Name: {friend?.firstName}, : {friend?.lastName}");
-                return BadRequest(new { message = "Payload is null. can't create friend" });
+                return BadRequest(new { message = ValidationMessages.PayloadIsNull("friend") });
             }
+
+            // Get required field names from [Required] attributes (excluding 'id')
+            var requiredFields = typeof(Friend)
+                .GetProperties()
+                .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
+                .Select(prop => prop.Name)
+                .ToArray();
+
+            // Validate required fields
+            var requiredFieldError = ValidationHelper.CheckRequiredProperties(friend, requiredFields);
+            if (requiredFieldError != null)
+            {
+                return BadRequest(new { message = requiredFieldError });
+            }
+
+            // Validate numeric-only fields and limit phonenumber
+            var phoneNumberField = new[] { "phoneNumber" };
+            var numericFieldError = ValidationHelper.CheckNumberOnlyProperties(friend, phoneNumberField);
+            if (numericFieldError != null)
+            {
+                return BadRequest(new { message = numericFieldError });
+            }
+
+            var phoneNumberFieldError = ValidationHelper.CheckPhoneNumberProperties(friend, phoneNumberField);
+            if (phoneNumberFieldError != null)
+            {
+                return BadRequest(new { message = phoneNumberFieldError });
+            }
+
+            // Save to database
             appContext.Add(friend);
             appContext.SaveChanges();
+
             return Ok(new { message = "User created successfully." });
-            // This code will save the pizza and return a result
         }
 
-        [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] Friend friend)
+
+        [HttpPut]
+        public IActionResult Update([FromBody] Friend friend)
         {
-            var req = appContext.Friend.Find(id);
-            if (id == null)
+            var req = appContext.Friend.Find(friend.id);
+            if (friend.id <= 0)
             {
-                return StatusCode(404, $"Friend {id} not found message");
+                return StatusCode(404, $"Friend {friend.id} not found message");
             }
             if (req == null)
             {
                 return StatusCode(404, $"Friend must has data");
+            }
+
+            // Get required field names from [Required] attributes (excluding 'id')
+            var requiredFields = typeof(Friend)
+                .GetProperties()
+                .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
+                .Select(prop => prop.Name)
+                .ToArray();
+
+            // Validate required fields
+            var requiredFieldError = ValidationHelper.CheckRequiredProperties(friend, requiredFields);
+            if (requiredFieldError != null)
+            {
+                return BadRequest(new { message = requiredFieldError });
+            }
+
+            // Validate numeric-only fields
+            var phoneNumberField = new[] { "phoneNumber" };
+            var numericFieldError = ValidationHelper.CheckNumberOnlyProperties(friend, phoneNumberField);
+            if (numericFieldError != null)
+            {
+                return BadRequest(new { message = numericFieldError });
+            }
+
+            var phoneNumberFieldError = ValidationHelper.CheckPhoneNumberProperties(friend, phoneNumberField);
+            if (phoneNumberFieldError != null)
+            {
+                return BadRequest(new { message = phoneNumberFieldError });
             }
             req.firstName = friend.firstName;
             req.lastName = friend.lastName;
@@ -60,7 +122,7 @@ namespace MyApp.Namespace.FriendController
             req.remark = friend.remark;
             appContext.Friend.Update(req);
             appContext.SaveChanges();
-            return Ok("Update Success");
+            return Ok(new { message = "Update Success" });
         }
 
         [HttpDelete()]
