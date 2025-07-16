@@ -1,30 +1,30 @@
 public class Role
 {
-    public int RoleID { get; set; }
-    public string RoleName { get; set; }
-    public string RoleDescription { get; set; }
+    public int roleID { get; set; }
+    public string roleName { get; set; }
+    public string roleDescription { get; set; }
 
-    public ICollection<RolePermission> Permissions { get; set; }
+    public ICollection<RolePermission> permissions { get; set; }
 }
 
 public class Page
 {
-    public int PageID { get; set; }
-    public string PageName { get; set; }
+    public int pageID { get; set; }
+    public string pageName { get; set; }
 }
 
 public class RolePermission
 {
-    public int RolePermissionID { get; set; }
+    public int rolePermissionID { get; set; }
 
-    public int RoleID { get; set; }
-    public Role Role { get; set; }
+    public int roleID { get; set; }
+    public Role role { get; set; }
 
-    public int PageID { get; set; }
-    public Page Page { get; set; }
+    public int pageID { get; set; }
+    public Page page { get; set; }
 
-    public bool IsCreate { get; set; }
-    public bool IsEdit { get; set; }
-    public bool IsDelete { get; set; }
-    public bool IsExport { get; set; }
+    public bool isCreate { get; set; }
+    public bool isEdit { get; set; }
+    public bool isDelete { get; set; }
+    public bool isExport { get; set; }
 }

@@ -63,148 +63,143 @@ namespace TestDotnetAPI.Migrations
 
             modelBuilder.Entity("Page", b =>
                 {
-                    b.Property<int>("PageID")
+                    b.Property<int>("pageID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PageID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("pageID"));
 
-                    b.Property<string>("PageDescription")
+                    b.Property<string>("pageName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PageName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("PageID");
+                    b.HasKey("pageID");
 
                     b.ToTable("Pages");
                 });
 
             modelBuilder.Entity("Role", b =>
                 {
-                    b.Property<int>("RoleID")
+                    b.Property<int>("roleID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RoleID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("roleID"));
 
-                    b.Property<string>("RoleDescription")
+                    b.Property<string>("roleDescription")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RoleName")
+                    b.Property<string>("roleName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("RoleID");
+                    b.HasKey("roleID");
 
                     b.ToTable("Roles");
                 });
 
             modelBuilder.Entity("RolePermission", b =>
                 {
-                    b.Property<int>("RolePermissionID")
+                    b.Property<int>("rolePermissionID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RolePermissionID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("rolePermissionID"));
 
-                    b.Property<bool>("IsCreate")
+                    b.Property<bool>("isCreate")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsDelete")
+                    b.Property<bool>("isDelete")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsEdit")
+                    b.Property<bool>("isEdit")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsExport")
+                    b.Property<bool>("isExport")
                         .HasColumnType("bit");
 
-                    b.Property<int>("PageID")
+                    b.Property<int>("pageID")
                         .HasColumnType("int");
 
-                    b.Property<int>("RoleID")
+                    b.Property<int>("roleID")
                         .HasColumnType("int");
 
-                    b.HasKey("RolePermissionID");
+                    b.HasKey("rolePermissionID");
 
-                    b.HasIndex("PageID");
+                    b.HasIndex("pageID");
 
-                    b.HasIndex("RoleID");
+                    b.HasIndex("roleID");
 
                     b.ToTable("RolePermissions");
                 });
 
             modelBuilder.Entity("Status", b =>
                 {
-                    b.Property<int>("StatusID")
+                    b.Property<int>("statusID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StatusID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("statusID"));
 
-                    b.Property<string>("StatusName")
+                    b.Property<string>("statusName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("StatusID");
+                    b.HasKey("statusID");
 
                     b.ToTable("Status");
                 });
 
             modelBuilder.Entity("User", b =>
                 {
-                    b.Property<int>("UserID")
+                    b.Property<int>("userID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("userID"));
 
-                    b.Property<DateOnly>("DateOfBirth")
+                    b.Property<DateOnly>("dateOfBirth")
                         .HasColumnType("date");
 
-                    b.Property<string>("FirstName")
+                    b.Property<string>("firstName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Gender")
+                    b.Property<string>("gender")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("LastName")
+                    b.Property<string>("lastName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Password")
+                    b.Property<string>("passwordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PhoneNumber")
+                    b.Property<string>("phoneNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RegisterDate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("registerDate")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int>("RoleID")
+                    b.Property<int>("roleID")
                         .HasColumnType("int");
 
-                    b.Property<int>("StatusID")
+                    b.Property<int>("statusID")
                         .HasColumnType("int");
 
-                    b.Property<string>("UserName")
+                    b.Property<string>("userName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("UserID");
+                    b.HasKey("userID");
 
-                    b.HasIndex("RoleID");
+                    b.HasIndex("roleID");
 
-                    b.HasIndex("StatusID")
+                    b.HasIndex("statusID")
                         .IsUnique();
 
                     b.ToTable("Users");
@@ -212,50 +207,50 @@ namespace TestDotnetAPI.Migrations
 
             modelBuilder.Entity("RolePermission", b =>
                 {
-                    b.HasOne("Page", "Page")
+                    b.HasOne("Page", "page")
                         .WithMany()
-                        .HasForeignKey("PageID")
+                        .HasForeignKey("pageID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Role", "Role")
-                        .WithMany("Permissions")
-                        .HasForeignKey("RoleID")
+                    b.HasOne("Role", "role")
+                        .WithMany("permissions")
+                        .HasForeignKey("roleID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Page");
+                    b.Navigation("page");
 
-                    b.Navigation("Role");
+                    b.Navigation("role");
                 });
 
             modelBuilder.Entity("User", b =>
                 {
-                    b.HasOne("Role", "UserRole")
+                    b.HasOne("Role", "userRole")
                         .WithMany()
-                        .HasForeignKey("RoleID")
+                        .HasForeignKey("roleID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Status", "Status")
-                        .WithOne("User")
-                        .HasForeignKey("User", "StatusID")
+                    b.HasOne("Status", "status")
+                        .WithOne("user")
+                        .HasForeignKey("User", "statusID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Status");
+                    b.Navigation("status");
 
-                    b.Navigation("UserRole");
+                    b.Navigation("userRole");
                 });
 
             modelBuilder.Entity("Role", b =>
                 {
-                    b.Navigation("Permissions");
+                    b.Navigation("permissions");
                 });
 
             modelBuilder.Entity("Status", b =>
                 {
-                    b.Navigation("User")
+                    b.Navigation("user")
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

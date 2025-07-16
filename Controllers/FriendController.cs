@@ -66,7 +66,7 @@ namespace MyApp.Namespace.FriendController
             appContext.Add(friend);
             appContext.SaveChanges();
 
-            return Ok(new { message = "User created successfully." });
+            return Ok(new { message = "Friend created successfully." });
         }
 
 
@@ -119,11 +119,11 @@ namespace MyApp.Namespace.FriendController
             req.remark = friend.remark;
             appContext.Friend.Update(req);
             appContext.SaveChanges();
-            return Ok(new { message = "Update Success" });
+            return Ok(new { message = "Update friend success" });
         }
 
         [HttpDelete()]
-        public IActionResult Delete([FromBody] DeleteFriendRequest req)
+        public IActionResult Delete([FromBody] DeleteIdListRequest req)
         {
             if (req.idList == null || req.idList.Count == 0)
             {

@@ -34,70 +34,69 @@ namespace TestDotnetAPI.Migrations
                 name: "Pages",
                 columns: table => new
                 {
-                    PageID = table.Column<int>(type: "int", nullable: false)
+                    pageID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    PageName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PageDescription = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    pageName = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Pages", x => x.PageID);
+                    table.PrimaryKey("PK_Pages", x => x.pageID);
                 });
 
             migrationBuilder.CreateTable(
                 name: "Roles",
                 columns: table => new
                 {
-                    RoleID = table.Column<int>(type: "int", nullable: false)
+                    roleID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    RoleName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    RoleDescription = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    roleName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    roleDescription = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Roles", x => x.RoleID);
+                    table.PrimaryKey("PK_Roles", x => x.roleID);
                 });
 
             migrationBuilder.CreateTable(
                 name: "Status",
                 columns: table => new
                 {
-                    StatusID = table.Column<int>(type: "int", nullable: false)
+                    statusID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    StatusName = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    statusName = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Status", x => x.StatusID);
+                    table.PrimaryKey("PK_Status", x => x.statusID);
                 });
 
             migrationBuilder.CreateTable(
                 name: "RolePermissions",
                 columns: table => new
                 {
-                    RolePermissionID = table.Column<int>(type: "int", nullable: false)
+                    rolePermissionID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    RoleID = table.Column<int>(type: "int", nullable: false),
-                    PageID = table.Column<int>(type: "int", nullable: false),
-                    IsCreate = table.Column<bool>(type: "bit", nullable: false),
-                    IsEdit = table.Column<bool>(type: "bit", nullable: false),
-                    IsDelete = table.Column<bool>(type: "bit", nullable: false),
-                    IsExport = table.Column<bool>(type: "bit", nullable: false)
+                    roleID = table.Column<int>(type: "int", nullable: false),
+                    pageID = table.Column<int>(type: "int", nullable: false),
+                    isCreate = table.Column<bool>(type: "bit", nullable: false),
+                    isEdit = table.Column<bool>(type: "bit", nullable: false),
+                    isDelete = table.Column<bool>(type: "bit", nullable: false),
+                    isExport = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_RolePermissions", x => x.RolePermissionID);
+                    table.PrimaryKey("PK_RolePermissions", x => x.rolePermissionID);
                     table.ForeignKey(
-                        name: "FK_RolePermissions_Pages_PageID",
-                        column: x => x.PageID,
+                        name: "FK_RolePermissions_Pages_pageID",
+                        column: x => x.pageID,
                         principalTable: "Pages",
-                        principalColumn: "PageID",
+                        principalColumn: "pageID",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_RolePermissions_Roles_RoleID",
-                        column: x => x.RoleID,
+                        name: "FK_RolePermissions_Roles_roleID",
+                        column: x => x.roleID,
                         principalTable: "Roles",
-                        principalColumn: "RoleID",
+                        principalColumn: "roleID",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -105,55 +104,55 @@ namespace TestDotnetAPI.Migrations
                 name: "Users",
                 columns: table => new
                 {
-                    UserID = table.Column<int>(type: "int", nullable: false)
+                    userID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Password = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DateOfBirth = table.Column<DateOnly>(type: "date", nullable: false),
-                    Gender = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    RegisterDate = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    RoleID = table.Column<int>(type: "int", nullable: false),
-                    StatusID = table.Column<int>(type: "int", nullable: false)
+                    userName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    passwordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    firstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    lastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    dateOfBirth = table.Column<DateOnly>(type: "date", nullable: false),
+                    gender = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    phoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    registerDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    roleID = table.Column<int>(type: "int", nullable: false),
+                    statusID = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Users", x => x.UserID);
+                    table.PrimaryKey("PK_Users", x => x.userID);
                     table.ForeignKey(
-                        name: "FK_Users_Roles_RoleID",
-                        column: x => x.RoleID,
+                        name: "FK_Users_Roles_roleID",
+                        column: x => x.roleID,
                         principalTable: "Roles",
-                        principalColumn: "RoleID",
+                        principalColumn: "roleID",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Users_Status_StatusID",
-                        column: x => x.StatusID,
+                        name: "FK_Users_Status_statusID",
+                        column: x => x.statusID,
                         principalTable: "Status",
-                        principalColumn: "StatusID",
+                        principalColumn: "statusID",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_RolePermissions_PageID",
+                name: "IX_RolePermissions_pageID",
                 table: "RolePermissions",
-                column: "PageID");
+                column: "pageID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_RolePermissions_RoleID",
+                name: "IX_RolePermissions_roleID",
                 table: "RolePermissions",
-                column: "RoleID");
+                column: "roleID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_RoleID",
+                name: "IX_Users_roleID",
                 table: "Users",
-                column: "RoleID");
+                column: "roleID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_StatusID",
+                name: "IX_Users_statusID",
                 table: "Users",
-                column: "StatusID",
+                column: "statusID",
                 unique: true);
         }
 

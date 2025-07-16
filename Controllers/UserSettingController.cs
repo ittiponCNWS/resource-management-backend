@@ -1,0 +1,138 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using MyApp.Namespace.Context;
+using YourProject.Constants;
+namespace MyApp.Namespace.UserSettingController;
+
+[Route("api/[controller]")]
+
+public class UserSettingController : ControllerBase
+{
+    private AppDbContext appContext;
+    public readonly IPasswordHasher<User> _passwordHasher;
+
+
+    public UserSettingController(AppDbContext context, IPasswordHasher<User> passwordHasher)
+    {
+        appContext = context;
+        _passwordHasher = passwordHasher;
+    }
+
+    public IActionResult getUser()
+    {
+        var userObj = appContext.Users.ToList();
+        if (userObj == null)
+        {
+            return NotFound(ErrorMessage.OBJECT_NOTFOUND);
+        }
+        return Ok(userObj);
+    }
+    [HttpPost]
+    public IActionResult createUser([FromBody] User req)
+    {
+        if (req == null)
+        {
+            return BadRequest(new { message = ValidationMessages.PayloadIsNull("user") });
+        }
+
+        // Validate required fields
+        // Get required field names from [Required] attributes (excluding 'id')
+        var requiredUser = typeof(User)
+            .GetProperties()
+            .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
+            .Select(prop => prop.Name)
+            .ToArray();
+        var requiredFieldError = ValidationHelper.CheckRequiredProperties(req, requiredUser);
+        if (requiredFieldError != null)
+        {
+            return BadRequest(new { message = requiredFieldError });
+        }
+
+        // Validate numeric-only fields and limit phonenumber
+        var numericField = new[] { "phoneNumber" };
+        var numericFieldError = ValidationHelper.CheckNumberOnlyProperties(req, numericField);
+        if (numericFieldError != null)
+        {
+            return BadRequest(new { message = numericFieldError });
+        }
+
+        var hasher = new PasswordHasher<User>();
+        req.passwordHash = hasher.HashPassword(req, req.passwordHash);
+        req.registerDate = DateTime.UtcNow;
+        appContext.Users.Add(req);
+        appContext.SaveChanges();
+        return Ok(new { message = "User created successfully." });
+    }
+
+    [HttpPut]
+    public IActionResult updateUser([FromBody] User req)
+    {
+
+        var userObj = appContext.Users.Find(req.userID);
+        if (req.userID <= 0)
+        {
+            return StatusCode(404, $"Friend {req.userID} not found message");
+        }
+        if (userObj == null)
+        {
+            return BadRequest(new { message = ValidationMessages.PayloadIsNull("user") });
+        }
+
+        // Validate required fields
+        // Get required field names from [Required] attributes (excluding 'id')
+        var requiredUser = typeof(User)
+            .GetProperties()
+            .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
+            .Select(prop => prop.Name)
+            .ToArray();
+        var requiredFieldError = ValidationHelper.CheckRequiredProperties(req, requiredUser);
+        if (requiredFieldError != null)
+        {
+            return BadRequest(new { message = requiredFieldError });
+        }
+
+        // Validate numeric-only fields and limit phonenumber
+        var phoneNumberField = new[] { "phoneNumber" };
+        var numericFieldError = ValidationHelper.CheckNumberOnlyProperties(req, phoneNumberField);
+        if (numericFieldError != null)
+        {
+            return BadRequest(new { message = numericFieldError });
+        }
+
+        userObj.userName = req.userName;
+        userObj.passwordHash = req.passwordHash;
+        userObj.firstName = req.firstName;
+        userObj.lastName = req.lastName;
+        userObj.dateOfBirth = req.dateOfBirth;
+        userObj.gender = req.gender;
+        userObj.phoneNumber = req.phoneNumber;
+        // userObj.RegisterDate = DateTime.UtcNow;
+        userObj.roleID = req.roleID;
+        userObj.statusID = req.statusID;
+
+        var hasher = new PasswordHasher<User>();
+        req.passwordHash = hasher.HashPassword(userObj, userObj.passwordHash);
+        appContext.Users.Update(userObj);
+        appContext.SaveChanges();
+        return Ok(new { message = "User update successfully." });
+    }
+
+    [HttpDelete]
+    public IActionResult deleteUser([FromBody] DeleteIdListRequest req)
+    {
+        if (req.idList == null || req.idList.Count == 0)
+        {
+            return BadRequest(new { message = "No IDs provided." });
+        }
+
+        // Example: Delete from DB
+        var users = appContext.Users.Where(user => req.idList.Contains(user.userID)).ToList();
+        appContext.Users.RemoveRange(users);
+        appContext.SaveChanges();
+
+
+
+        return Ok(new { message = "Delete user successfully." });
+    }
+}

@@ -1,30 +1,32 @@
 using System.ComponentModel.DataAnnotations;
 public class User
 {
-    public int UserID { get; set; }
+    public int userID { get; set; }
     [Required]
-    public string UserName { get; set; }
+    public string userName { get; set; }
     [Required]
-    public string Password { get; set; }
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public DateOnly DateOfBirth { get; set; }
-    public string Gender { get; set; }
-    public string PhoneNumber { get; set; }
-    public string RegisterDate { get; set; }
-    public int RoleID { get; set; }
-    public Role UserRole { get; set; }
+    public string passwordHash { get; set; } // เก็บเป็น string    
+    [Required]
+    public string firstName { get; set; }
+    [Required]
+    public string lastName { get; set; }
+    public DateOnly dateOfBirth { get; set; }
+    public string gender { get; set; }
+    public string phoneNumber { get; set; }
+    public DateTime registerDate { get; set; }
+    public int roleID { get; set; }
+    public Role userRole { get; set; }
 
-    public int StatusID { get; set; }
-    public Status Status { get; set; }
+    public int statusID { get; set; }
+    public Status status { get; set; }
 
 }
 
 public class Status
 {
-    public int StatusID { get; set; }
-    public string StatusName { get; set; }
-    public User User { get; set; } // บอกว่ามี 1 User ใช้สถานะนี้อยู่
+    public int statusID { get; set; }
+    public string statusName { get; set; }
+    public User user { get; set; } // บอกว่ามี 1 User ใช้สถานะนี้อยู่
 
 }
 
