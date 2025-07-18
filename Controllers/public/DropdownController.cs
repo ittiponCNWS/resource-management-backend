@@ -13,8 +13,19 @@ namespace MyApp.Namespace.DropdownController
             appContext = context;
         }
 
+        [HttpGet("role")]
+        public IActionResult getRoleDropdown()
+        {
+            var roleObject = appContext.Roles.ToList();
+            if (roleObject == null)
+            {
+                return NotFound();
+            }
+            return Ok(roleObject); // returns 200 OK with JSON
+        }
+
         [HttpGet("status")]
-        public IActionResult getStatus()
+        public IActionResult getStatusDropdown()
         {
             var statusObject = appContext.Status.ToList();
             if (statusObject == null)
