@@ -1,10 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 public class User
 {
     public int userID { get; set; }
     [Required]
     public string userName { get; set; }
     [Required]
+    [JsonPropertyName("password")]
     public string passwordHash { get; set; } // เก็บเป็น string    
     [Required]
     public string firstName { get; set; }

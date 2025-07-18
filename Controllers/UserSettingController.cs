@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using MyApp.Namespace.Context;
 using YourProject.Constants;
 namespace MyApp.Namespace.UserSettingController;
@@ -21,7 +22,29 @@ public class UserSettingController : ControllerBase
 
     public IActionResult getUser()
     {
-        var userObj = appContext.Users.ToList();
+
+        var userObj = (from u in appContext.Users
+                       join r in appContext.Roles on u.roleID equals r.roleID into role
+                       from subRole in role.DefaultIfEmpty()
+                       join s in appContext.Status on u.statusID equals s.statusID into status
+                       from subStatus in status.DefaultIfEmpty()
+                       select new UserDto()
+                       {
+                           userID = u.userID,
+                           userName = u.userName,
+                           firstName = u.firstName,
+                           lastName = u.lastName,
+                           dateOfBirth = u.dateOfBirth,
+                           gender = u.gender,
+                           registerDate = u.registerDate,
+                           phoneNumber = u.phoneNumber,
+                           roleID = u.roleID,
+                           roleName = subRole.roleName,
+                           statusID = u.statusID,
+                           statusName = subStatus.statusName
+                       }).ToList();
+
+        // var userObj = appContext.Users.ToList();
         if (userObj == null)
         {
             return NotFound(ErrorMessage.OBJECT_NOTFOUND);
