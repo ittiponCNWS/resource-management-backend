@@ -51,6 +51,40 @@ public class UserSettingController : ControllerBase
         }
         return Ok(userObj);
     }
+
+    [HttpGet("{userID}")]
+    public IActionResult GetUserById(int userID)
+    {
+        var user = (from u in appContext.Users
+                    where u.userID == userID
+                    join r in appContext.Roles on u.roleID equals r.roleID into role
+                    from subRole in role.DefaultIfEmpty()
+                    join s in appContext.Status on u.statusID equals s.statusID into status
+                    from subStatus in status.DefaultIfEmpty()
+                    select new UserDto()
+                    {
+                        userID = u.userID,
+                        userName = u.userName,
+                        firstName = u.firstName,
+                        lastName = u.lastName,
+                        dateOfBirth = u.dateOfBirth,
+                        gender = u.gender,
+                        registerDate = u.registerDate,
+                        phoneNumber = u.phoneNumber,
+                        roleID = u.roleID,
+                        roleName = subRole != null ? subRole.roleName : null,
+                        statusID = u.statusID,
+                        statusName = subStatus != null ? subStatus.statusName : null
+                    }).FirstOrDefault();
+
+        if (user == null)
+        {
+            return NotFound(ErrorMessage.OBJECT_NOTFOUND);
+        }
+
+        return Ok(user);
+    }
+
     [HttpPost]
     public IActionResult createUser([FromBody] User req)
     {
@@ -89,9 +123,9 @@ public class UserSettingController : ControllerBase
     }
 
     [HttpPut]
-    public IActionResult updateUser([FromBody] User req)
+    // update user not allow edit password
+    public IActionResult updateUser([FromBody] UserUpdateRequest req)
     {
-
         var userObj = appContext.Users.Find(req.userID);
         if (req.userID <= 0)
         {
@@ -104,7 +138,7 @@ public class UserSettingController : ControllerBase
 
         // Validate required fields
         // Get required field names from [Required] attributes (excluding 'id')
-        var requiredUser = typeof(User)
+        var requiredUser = typeof(UserUpdateRequest)
             .GetProperties()
             .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
             .Select(prop => prop.Name)
@@ -124,7 +158,6 @@ public class UserSettingController : ControllerBase
         }
 
         userObj.userName = req.userName;
-        userObj.passwordHash = req.passwordHash;
         userObj.firstName = req.firstName;
         userObj.lastName = req.lastName;
         userObj.dateOfBirth = req.dateOfBirth;
@@ -134,8 +167,6 @@ public class UserSettingController : ControllerBase
         userObj.roleID = req.roleID;
         userObj.statusID = req.statusID;
 
-        var hasher = new PasswordHasher<User>();
-        req.passwordHash = hasher.HashPassword(userObj, userObj.passwordHash);
         appContext.Users.Update(userObj);
         appContext.SaveChanges();
         return Ok(new { message = "User update successfully." });
