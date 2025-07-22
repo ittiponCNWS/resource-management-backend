@@ -1,6 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+
+[Index(nameof(statusID), IsUnique = false)]
 public class User
 {
     public int userID { get; set; }
@@ -19,7 +22,6 @@ public class User
     public DateTime registerDate { get; set; }
     public int roleID { get; set; }
     public Role userRole { get; set; }
-
     public int statusID { get; set; }
     public Status status { get; set; }
 

@@ -176,7 +176,8 @@ namespace TestDotnetAPI.Migrations
 
                     b.Property<string>("passwordHash")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasAnnotation("Relational:JsonPropertyName", "password");
 
                     b.Property<string>("phoneNumber")
                         .IsRequired()
@@ -199,8 +200,7 @@ namespace TestDotnetAPI.Migrations
 
                     b.HasIndex("roleID");
 
-                    b.HasIndex("statusID")
-                        .IsUnique();
+                    b.HasIndex("statusID");
 
                     b.ToTable("Users");
                 });
