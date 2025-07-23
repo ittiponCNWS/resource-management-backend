@@ -127,7 +127,7 @@ namespace MyApp.Namespace.FriendController
         {
             if (req.idList == null || req.idList.Count == 0)
             {
-                return BadRequest(new { message = "No IDs provided." });
+                return BadRequest(new { message = ErrorMessage.REQ_REQUIRE });
             }
 
             // Example: Delete from DB

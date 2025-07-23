@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.DotNet.Scaffolding.Shared.Messaging;
 using Microsoft.EntityFrameworkCore;
 using MyApp.Namespace.Context;
 using YourProject.Constants;
@@ -188,5 +189,36 @@ public class UserSettingController : ControllerBase
 
 
         return Ok(new { message = "Delete user successfully." });
+    }
+    [HttpPost("reset-password")]
+    public IActionResult UpdatePassword([FromBody] UpdatePasswordRequest req)
+    {
+        if (req == null)
+            return BadRequest(new { message = ErrorMessage.REQ_REQUIRE });
+
+        if (string.IsNullOrWhiteSpace(req.newPassword))
+            return BadRequest(ValidationMessages.Required("newPassword"));
+
+        var user = appContext.Users.Find(req.userID);
+        if (user == null)
+            return NotFound(new { message = $"UserID {req.userID} not found" });
+
+        var hasher = new PasswordHasher<UpdatePasswordRequest>();
+
+        // Check if new password is same as old one
+        var verificationResult = hasher.VerifyHashedPassword(req, user.passwordHash, req.newPassword);
+        if (verificationResult == PasswordVerificationResult.Success)
+            return StatusCode((int)ErrorCode.Conflict, new
+            {
+                errorCode = "PASSWORD_DUPLICATE",
+                message = ErrorMessage.PASSWORD_UNCHANGED
+            });
+
+        // Update password
+        user.passwordHash = hasher.HashPassword(req, req.newPassword);
+        appContext.Users.Update(user);
+        appContext.SaveChanges();
+        return Ok(new { message = "Password updated successfully." });
+
     }
 }

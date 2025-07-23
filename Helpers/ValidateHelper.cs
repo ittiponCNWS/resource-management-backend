@@ -23,7 +23,6 @@ public static class ValidationHelper
         {
             var prop = typeof(T).GetProperty(propName);
             var value = prop?.GetValue(obj) as string;
-            Console.WriteLine($"Soong : {value}");
             if (string.IsNullOrEmpty(value) || !Regex.IsMatch(value, @"^\d+$"))
             {
                 return ValidationMessages.MustBeNumeric(propName); // or prop.Name
