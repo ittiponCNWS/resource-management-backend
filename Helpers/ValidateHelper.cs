@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using YourProject.Constants;
+using ManagementApp.Constants;
 
 public static class ValidationHelper
 {

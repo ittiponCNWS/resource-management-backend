@@ -13,3 +13,10 @@ public class UserUpdateRequest
     public Status status { get; set; }
 
 }
+
+public class LoginDto
+{
+    public string userName { get; set; }
+    public string password { get; set; }
+
+}

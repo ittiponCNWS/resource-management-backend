@@ -1,7 +1,7 @@
 // Data/AppDbContext.cs
 using Microsoft.EntityFrameworkCore;
 
-namespace MyApp.Namespace.Context
+namespace ManagementApp.Namespace.Context
 {
     public class AppDbContext : DbContext
     {

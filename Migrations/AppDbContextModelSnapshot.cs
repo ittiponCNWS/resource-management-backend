@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using MyApp.Namespace.Context;
+using ManagementApp.Namespace.Context;
 
 #nullable disable
 
@@ -194,13 +194,16 @@ namespace TestDotnetAPI.Migrations
 
                     b.Property<string>("userName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("userID");
 
                     b.HasIndex("roleID");
 
                     b.HasIndex("statusID");
+
+                    b.HasIndex("userName")
+                        .IsUnique();
 
                     b.ToTable("Users");
                 });

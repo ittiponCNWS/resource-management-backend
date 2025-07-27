@@ -1,11 +1,12 @@
 
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using MyApp.Namespace.Context;
-using YourProject.Constants;
+using ManagementApp.Namespace.Context;
+using ManagementApp.Constants;
 
-namespace MyApp.Namespace.FriendController
+namespace ManagementApp.Namespace.FriendController
 {
+    [ApiController]
     [Route("api/[controller]")]
     public class FriendController : ControllerBase
     {
@@ -16,6 +17,7 @@ namespace MyApp.Namespace.FriendController
             appContext = context;
         }
         // GET: HelloController
+        [HttpGet]
         public IActionResult Index()
         {
             var friendObj = appContext.Friend.ToList();

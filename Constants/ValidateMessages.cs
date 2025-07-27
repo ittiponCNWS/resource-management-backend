@@ -1,4 +1,4 @@
-namespace YourProject.Constants
+namespace ManagementApp.Constants
 {
     public static class ValidationMessages
     {

@@ -1,6 +1,15 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using MyApp.Namespace.Context;
+using ManagementApp.Namespace.Context;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using NuGet.Common;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http.HttpResults;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
+using ManagementApp.Extentions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,35 +17,33 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
-
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-
+builder.Services.InjectDbContext(builder.Configuration)
+                .AddUserAuth(builder.Configuration)
+                .AddSwaggerExtension()
+                .AddCorePolicyConfig()
+                .AddScopeHashPassword();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+app.ConfigureSwaggerExplorer()
+    .AddUserAuth();
 
 app.UseHttpsRedirection();
 
-app.MapGet("/", () => "Hello World!");
+// one way for identityOptions but i'm not use identityUser  
+// app.MapPost("/api/signin", async (UserManager<AppDbContext> context, [FromBody] LoginDto loginObj) =>
+// {
+//     var user = await context.FindByNameAsync(loginObj.userName);
+//     if (user != null && await context.ChangePasswordAsync(user, loginObj.password))
+//     {
+
+//     }
+//     else
+//     {
+//         return Results.BadRequest(new { message = "Username or password is incorrect." });
+//     }
+// });
 
 app.UseCors("AllowAll");
 

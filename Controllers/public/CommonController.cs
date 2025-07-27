@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using MyApp.Namespace.Context;
+using ManagementApp.Namespace.Context;
 
-namespace MyApp.Namespace.CommonController
+namespace ManagementApp.Namespace.CommonController
 {
     [Route("api/common/")]
     public class CommonController : ControllerBase

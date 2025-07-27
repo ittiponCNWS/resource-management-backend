@@ -3,10 +3,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.DotNet.Scaffolding.Shared.Messaging;
 using Microsoft.EntityFrameworkCore;
-using MyApp.Namespace.Context;
-using YourProject.Constants;
-namespace MyApp.Namespace.UserSettingController;
+using ManagementApp.Namespace.Context;
+using ManagementApp.Constants;
+namespace ManagementApp.Namespace.UserSettingController;
 
+[ApiController]
 [Route("api/[controller]")]
 
 public class UserSettingController : ControllerBase
@@ -20,7 +21,7 @@ public class UserSettingController : ControllerBase
         appContext = context;
         _passwordHasher = passwordHasher;
     }
-
+    [HttpGet]
     public IActionResult getUser()
     {
 

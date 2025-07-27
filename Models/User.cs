@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 
+[Index(nameof(userName), IsUnique = true)]
 [Index(nameof(statusID), IsUnique = false)]
 public class User
 {

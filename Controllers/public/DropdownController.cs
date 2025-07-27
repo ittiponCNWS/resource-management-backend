@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using MyApp.Namespace.Context;
+using ManagementApp.Namespace.Context;
 
-namespace MyApp.Namespace.DropdownController
+namespace ManagementApp.Namespace.DropdownController
 {
     [Route("api/dropdown/")]
     public class DropdownController : ControllerBase
