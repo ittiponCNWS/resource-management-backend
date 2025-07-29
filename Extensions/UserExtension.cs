@@ -11,10 +11,8 @@ namespace ManagementApp.Extentions
     {
         public static IServiceCollection AddUserAuth(this IServiceCollection services, IConfiguration config)
         {
-            services.AddAuthentication(x =>
-            {
-                x.DefaultAuthenticateScheme = x.DefaultChallengeScheme = x.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(y =>
+            services.AddAuthentication(
+            JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(y =>
             {
                 y.SaveToken = false;
                 y.TokenValidationParameters = new TokenValidationParameters
@@ -24,7 +22,9 @@ namespace ManagementApp.Extentions
                         Encoding.UTF8.GetBytes(
                             config["Appsetting:JWTSecret"]!
                         )
-                    )
+                    ),
+                    ValidateIssuer = false,
+                    ValidateAudience = false
                 };
             });
             return services;

@@ -9,6 +9,7 @@ namespace ManagementApp.Extentions
                 options.AddPolicy("AllowAll", policy =>
                 {
                     policy.AllowAnyOrigin()
+                      .WithOrigins("http://localhost:4200") // อย่าใช้ AllowAnyOrigin ในกรณีนี้
                       .AllowAnyHeader()
                       .AllowAnyMethod();
                 });

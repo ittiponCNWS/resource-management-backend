@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using ManagementApp.Namespace.Context;
 using ManagementApp.Constants;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ManagementApp.Namespace.FriendController
 {
@@ -16,9 +17,9 @@ namespace ManagementApp.Namespace.FriendController
         {
             appContext = context;
         }
-        // GET: HelloController
         [HttpGet]
-        public IActionResult Index()
+        [AllowAnonymous]
+        public IActionResult getFriend()
         {
             var friendObj = appContext.Friend.ToList();
             if (friendObj == null)
@@ -29,6 +30,7 @@ namespace ManagementApp.Namespace.FriendController
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,User")]
         public IActionResult Create([FromBody] Friend friend)
         {
             if (friend == null)
@@ -73,6 +75,7 @@ namespace ManagementApp.Namespace.FriendController
 
 
         [HttpPut]
+        [Authorize(Roles = "Admin,User")]
         public IActionResult Update([FromBody] Friend friend)
         {
             var req = appContext.Friend.Find(friend.id);
@@ -125,6 +128,7 @@ namespace ManagementApp.Namespace.FriendController
         }
 
         [HttpDelete()]
+        [Authorize(Roles = "Admin,User")]
         public IActionResult Delete([FromBody] DeleteIdListRequest req)
         {
             if (req.idList == null || req.idList.Count == 0)

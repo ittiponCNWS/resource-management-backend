@@ -1,14 +1,3 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using ManagementApp.Namespace.Context;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using NuGet.Common;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http.HttpResults;
-using System.Security.Claims;
-using System.IdentityModel.Tokens.Jwt;
 using ManagementApp.Extentions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +15,7 @@ builder.Services.InjectDbContext(builder.Configuration)
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseCors("AllowAll");
 app.ConfigureSwaggerExplorer()
     .AddUserAuth();
 
@@ -45,7 +35,6 @@ app.UseHttpsRedirection();
 //     }
 // });
 
-app.UseCors("AllowAll");
 
 app.MapControllers();
 app.Run();

@@ -5,6 +5,8 @@ using Microsoft.DotNet.Scaffolding.Shared.Messaging;
 using Microsoft.EntityFrameworkCore;
 using ManagementApp.Namespace.Context;
 using ManagementApp.Constants;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 namespace ManagementApp.Namespace.UserSettingController;
 
 [ApiController]
@@ -22,9 +24,9 @@ public class UserSettingController : ControllerBase
         _passwordHasher = passwordHasher;
     }
     [HttpGet]
+    [Authorize]
     public IActionResult getUser()
     {
-
         var userObj = (from u in appContext.Users
                        join r in appContext.Roles on u.roleID equals r.roleID into role
                        from subRole in role.DefaultIfEmpty()
@@ -222,4 +224,9 @@ public class UserSettingController : ControllerBase
         return Ok(new { message = "Password updated successfully." });
 
     }
+
+    [HttpGet("adminOnly")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult AdminOnly()
+    { return Content("Admin Only"); }
 }
