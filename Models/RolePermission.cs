@@ -1,6 +1,9 @@
+using System.ComponentModel.DataAnnotations;
+
 public class Role
 {
     public int roleID { get; set; }
+    [Required]
     public string roleName { get; set; }
     public string roleDescription { get; set; }
 
@@ -10,6 +13,7 @@ public class Role
 public class Page
 {
     public int pageID { get; set; }
+    [Required]
     public string pageName { get; set; }
 }
 

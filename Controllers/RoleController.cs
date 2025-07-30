@@ -4,6 +4,7 @@ using ManagementApp.Constants;
 using ManagementApp.Namespace.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 namespace ManagementApp.Namespace.RolesController;
 
 [ApiController]
@@ -33,25 +34,59 @@ public class RoleController : ControllerBase
 
     [HttpPost()]
     [Authorize(Roles = "Admin")]
-    public IActionResult createRole([FromBody] Role roleReq)
+    public async Task<IActionResult> createRole([FromBody] RolePermissionDto roleReq)
     {
         if (roleReq == null)
         {
             return BadRequest(new { message = ValidationMessages.PayloadIsNull("role obj") });
         }
 
-        // Get required field names from [Required] attributes (excluding 'id')
-        var requiredFields = typeof(Role)
-            .GetProperties()
-            .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
-            .Select(prop => prop.Name)
-            .ToArray();
+        using var transaction = await appContext.Database.BeginTransactionAsync();
+        try
+        {
+            // Get required field names from [Required] attributes (excluding 'id')
+            var requiredFields = typeof(Role)
+                .GetProperties()
+                .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
+                .Select(prop => prop.Name)
+                .ToArray();
 
-        // Save to database
-        appContext.Add(roleReq);
-        appContext.SaveChanges();
+            // add role
+            var newRole = new Role
+            {
+                roleName = roleReq.roleName,
+                roleDescription = roleReq.roleDescription,
+            };
+            // Save to database
+            appContext.Roles.Add(newRole);
+            await appContext.SaveChangesAsync();
 
-        return Ok(new { message = "role created successfully." });
+            //Insert Permissions using RoleID
+            var newPermission = roleReq.permissions.Select(p => new RolePermission
+            {
+                pageID = p.pageID,
+                isCreate = p.create,
+                isEdit = p.edit,
+                isDelete = p.delete,
+                isExport = p.export,
+                roleID = newRole.roleID // 🔗 link to inserted Role
+            }).ToList();
+
+            appContext.RolePermissions.AddRange(newPermission);
+            await appContext.SaveChangesAsync();
+
+            // Step 3: Commit transaction
+            await transaction.CommitAsync();
+
+            appContext.SaveChanges();
+
+            return Ok(new { message = "role created successfully." });
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            return BadRequest(new { error = ex.Message });
+        }
     }
 
     [HttpPut]

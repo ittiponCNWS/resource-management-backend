@@ -3,7 +3,7 @@ using ManagementApp.Namespace.Context;
 
 namespace ManagementApp.Namespace.DropdownController
 {
-    [Route("api/dropdown/")]
+    [Route("api/[controller]")]
     public class DropdownController : ControllerBase
     {
         private AppDbContext appContext;

@@ -3,7 +3,7 @@ using ManagementApp.Namespace.Context;
 
 namespace ManagementApp.Namespace.CommonController
 {
-    [Route("api/common/")]
+    [Route("api/[controller]")]
     public class CommonController : ControllerBase
     {
         private AppDbContext appContext;
