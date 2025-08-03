@@ -31,8 +31,8 @@ public class LoginController : ControllerBase
     [HttpPost("signin")]
     public async Task<ActionResult> SignIn([FromBody] LoginDto loginObj)
     {
-        var user = await appContext.Users.Include(u => u.userRole).FirstOrDefaultAsync(u => u.userName == loginObj.userName);
-        if (user == null)
+        var user = await appContext.Users.Include(u => u.userRole).Include(u => u.status).FirstOrDefaultAsync(u => u.userName == loginObj.userName);
+        if (user == null || user.status.statusName != "Active")
             return BadRequest(new { message = "Please input username and password" });
 
         var hasher = new PasswordHasher<User>();
@@ -47,11 +47,11 @@ public class LoginController : ControllerBase
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new Claim[] {
-                new Claim("UserID", user.userID.ToString()),
-                new Claim("FirstName", user.firstName.ToString()),
-                new Claim("LastName", user.lastName.ToString()),
-                new Claim(ClaimTypes.Role, user.userRole.roleName.ToString()),
-
+                new Claim("userID", user.userID.ToString()),
+                new Claim("firstName", user.firstName.ToString()),
+                new Claim("lastName", user.lastName.ToString()),
+                new Claim("status", user.status.statusName.ToString()),
+                new Claim("role", user.userRole.roleName.ToString()),
             }),
                 Expires = DateTime.UtcNow.AddMinutes(10),
                 SigningCredentials = new SigningCredentials(signInKey, SecurityAlgorithms.HmacSha256Signature)

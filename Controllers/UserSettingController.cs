@@ -24,7 +24,7 @@ public class UserSettingController : ControllerBase
         _passwordHasher = passwordHasher;
     }
     [HttpGet]
-    [Authorize]
+    [Authorize(Policy = "AdminOnly")]
     public IActionResult getUser()
     {
         var userObj = (from u in appContext.Users
@@ -57,6 +57,7 @@ public class UserSettingController : ControllerBase
     }
 
     [HttpGet("{userID}")]
+    [Authorize(Policy = "AdminOnly")]
     public IActionResult GetUserById(int userID)
     {
         var user = (from u in appContext.Users
@@ -90,7 +91,8 @@ public class UserSettingController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult createUser([FromBody] User req)
+    [Authorize(Policy = "AdminOnly")]
+    public IActionResult createUser([FromBody] UserCreateDto req)
     {
         if (req == null)
         {
@@ -101,14 +103,15 @@ public class UserSettingController : ControllerBase
         // Get required field names from [Required] attributes (excluding 'id')
         var requiredUser = typeof(User)
             .GetProperties()
-            .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
+            .Where(prop => prop.Name != "id"
+            && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
             .Select(prop => prop.Name)
             .ToArray();
         var requiredFieldError = ValidationHelper.CheckRequiredProperties(req, requiredUser);
-        if (requiredFieldError != null)
-        {
-            return BadRequest(new { message = requiredFieldError });
-        }
+        // if (requiredFieldError != null)
+        // {
+        //     return BadRequest(new { message = requiredFieldError });
+        // }
 
         // Validate numeric-only fields and limit phonenumber
         var numericField = new[] { "phoneNumber" };
@@ -119,14 +122,26 @@ public class UserSettingController : ControllerBase
         }
 
         var hasher = new PasswordHasher<User>();
-        req.passwordHash = hasher.HashPassword(req, req.passwordHash);
-        req.registerDate = DateTime.UtcNow;
-        appContext.Users.Add(req);
+        var user = new User
+        {
+            userName = req.userName,
+            passwordHash = new PasswordHasher<User>().HashPassword(null!, req.password),
+            firstName = req.firstName,
+            lastName = req.lastName,
+            dateOfBirth = req.dateOfBirth,
+            gender = req.gender,
+            phoneNumber = req.phoneNumber,
+            roleID = req.roleID,
+            statusID = req.statusID,
+            registerDate = DateTime.UtcNow
+        };
+        appContext.Users.Add(user);
         appContext.SaveChanges();
         return Ok(new { message = "User created successfully." });
     }
 
     [HttpPut]
+    [Authorize(Policy = "AdminOnly")]
     // update user not allow edit password
     public IActionResult updateUser([FromBody] UserUpdateRequest req)
     {
@@ -177,9 +192,10 @@ public class UserSettingController : ControllerBase
     }
 
     [HttpDelete]
+    [Authorize(Policy = "AdminOnly")]
     public IActionResult deleteUser([FromBody] DeleteIdListRequest req)
     {
-        if (req.idList == null || req.idList.Count == 0)
+        if (req.idList == null || !req.idList.Any())
         {
             return BadRequest(new { message = "No IDs provided." });
         }
@@ -194,6 +210,7 @@ public class UserSettingController : ControllerBase
         return Ok(new { message = "Delete user successfully." });
     }
     [HttpPost("reset-password")]
+    [Authorize(Policy = "AdminOnly")]
     public IActionResult UpdatePassword([FromBody] UpdatePasswordRequest req)
     {
         if (req == null)

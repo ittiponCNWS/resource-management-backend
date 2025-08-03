@@ -1,8 +1,8 @@
+using System.Security.Claims;
 using System.Text;
-using ManagementApp.Namespace.Context;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 namespace ManagementApp.Extentions
@@ -24,9 +24,24 @@ namespace ManagementApp.Extentions
                         )
                     ),
                     ValidateIssuer = false,
-                    ValidateAudience = false
+                    ValidateAudience = false,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
                 };
             });
+
+            services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder().AddAuthenticationSchemes(
+                    JwtBearerDefaults.AuthenticationScheme).RequireAuthenticatedUser().Build();
+
+                options.AddPolicy("AdminOnly", policy => policy.RequireClaim(ClaimTypes.Role, "Admin"));
+                // this is example for use int number
+                // options.AddPolicy("Under10", policy => policy.RequireAssertion(context =>
+                //     Int32.Parse(context.User.Claims.First(x => x.Type == "Age").Value) < 10
+                // ));
+            });
+
             return services;
         }
 

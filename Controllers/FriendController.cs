@@ -131,7 +131,7 @@ namespace ManagementApp.Namespace.FriendController
         [Authorize(Roles = "Admin,User")]
         public IActionResult Delete([FromBody] DeleteIdListRequest req)
         {
-            if (req.idList == null || req.idList.Count == 0)
+            if (req.idList == null || !req.idList.Any())
             {
                 return BadRequest(new { message = ErrorMessage.REQ_REQUIRE });
             }

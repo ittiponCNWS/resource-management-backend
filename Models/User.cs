@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using JsonIgnoreAttribute = Newtonsoft.Json.JsonIgnoreAttribute;
 
 [Index(nameof(userName), IsUnique = true)]
 [Index(nameof(statusID), IsUnique = false)]
@@ -22,8 +23,10 @@ public class User
     public string phoneNumber { get; set; }
     public DateTime registerDate { get; set; }
     public int roleID { get; set; }
+    [JsonIgnore] // ✅ prevent binding or validation on input
     public Role userRole { get; set; }
     public int statusID { get; set; }
+    [JsonIgnore] // ✅ prevent binding or validation on input
     public Status status { get; set; }
 
 }

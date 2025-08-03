@@ -1,10 +1,7 @@
-
-using System.ComponentModel.DataAnnotations;
 using ManagementApp.Constants;
 using ManagementApp.Namespace.Context;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Migrations.Operations;
 namespace ManagementApp.Namespace.RolesController;
 
 [ApiController]
@@ -20,7 +17,7 @@ public class RoleController : ControllerBase
     }
 
     [HttpGet()]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "AdminOnly")]
     public IActionResult getRolePermission()
     {
         var roleList = appContext.Roles.ToList();
@@ -31,26 +28,54 @@ public class RoleController : ControllerBase
         return Ok(roleList);
     }
 
+    [HttpGet("{userID}")]
+    [Authorize(Policy = "AdminOnly")]
+    public IActionResult GetRolePermissionByID(int userID)
+    {
+        var role = appContext.Roles.Find(userID);
+        if (role == null)
+        {
+            return NotFound(ErrorMessage.OBJECT_NOTFOUND);
+        }
+
+        var permissions = appContext.RolePermissions
+            .Where(rp => rp.roleID == userID)
+            .Select(p => new PermissionDto
+            {
+                pageID = p.pageID,
+                pageName = p.page.pageName,
+                isCreate = p.isCreate,
+                isEdit = p.isEdit,
+                isDelete = p.isDelete,
+                isExport = p.isExport,
+            })
+            .ToList();
+
+        var result = new RolePermissionByIDResDto
+        {
+            roleID = role.roleID,
+            roleName = role.roleName,
+            roleDescription = role.roleDescription,
+            permissions = permissions
+        };
+
+        return Ok(result);
+    }
+
+
 
     [HttpPost()]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> createRole([FromBody] RolePermissionDto roleReq)
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> createRole([FromBody] BaseRolePermissionDto roleReq)
     {
         if (roleReq == null)
         {
-            return BadRequest(new { message = ValidationMessages.PayloadIsNull("role obj") });
+            return BadRequest(new { message = ValidationMessages.PayloadIsNull("role") });
         }
 
         using var transaction = await appContext.Database.BeginTransactionAsync();
         try
         {
-            // Get required field names from [Required] attributes (excluding 'id')
-            var requiredFields = typeof(Role)
-                .GetProperties()
-                .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
-                .Select(prop => prop.Name)
-                .ToArray();
-
             // add role
             var newRole = new Role
             {
@@ -65,10 +90,10 @@ public class RoleController : ControllerBase
             var newPermission = roleReq.permissions.Select(p => new RolePermission
             {
                 pageID = p.pageID,
-                isCreate = p.create,
-                isEdit = p.edit,
-                isDelete = p.delete,
-                isExport = p.export,
+                isCreate = p.isCreate,
+                isEdit = p.isEdit,
+                isDelete = p.isDelete,
+                isExport = p.isExport,
                 roleID = newRole.roleID // 🔗 link to inserted Role
             }).ToList();
 
@@ -77,8 +102,6 @@ public class RoleController : ControllerBase
 
             // Step 3: Commit transaction
             await transaction.CommitAsync();
-
-            appContext.SaveChanges();
 
             return Ok(new { message = "role created successfully." });
         }
@@ -90,9 +113,9 @@ public class RoleController : ControllerBase
     }
 
     [HttpPut]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "AdminOnly")]
 
-    public IActionResult UpdateRole([FromBody] Role roleObj)
+    public async Task<IActionResult> UpdateRole([FromBody] UpdateRolePermissionDto roleObj)
     {
         var roldRoleObj = appContext.Roles.Find(roleObj.roleID);
         if (roleObj.roleID <= 0)
@@ -104,43 +127,66 @@ public class RoleController : ControllerBase
             return StatusCode(404, $"Role must has data");
         }
 
-        // Get required field names from [Required] attributes (excluding 'id')
-        var requiredFields = typeof(Role)
-            .GetProperties()
-            .Where(prop => prop.Name != "id" && Attribute.IsDefined(prop, typeof(RequiredAttribute)))
-            .Select(prop => prop.Name)
-            .ToArray();
+        using var transaction = await appContext.Database.BeginTransactionAsync();
 
-        // Validate required fields
-        var requiredFieldError = ValidationHelper.CheckRequiredProperties(roleObj, requiredFields);
-        if (requiredFieldError != null)
+        try
         {
-            return BadRequest(new { message = requiredFieldError });
-        }
-        roldRoleObj.roleName = roleObj.roleName;
-        roldRoleObj.roleDescription = roleObj.roleDescription;
+            // delete before
+            var permissionDelete = appContext.RolePermissions.Where(e => roleObj.roleID == e.roleID).ToList();
+            appContext.RolePermissions.RemoveRange(permissionDelete);
+            //insert new value to db
+            var newPermission = roleObj.permissions.Select(p => new RolePermission
+            {
+                pageID = p.pageID,
+                isCreate = p.isCreate,
+                isEdit = p.isEdit,
+                isDelete = p.isDelete,
+                isExport = p.isExport,
+                roleID = roleObj.roleID // 🔗 link to inserted Role
+            }).ToList();
 
-        appContext.Roles.Update(roldRoleObj);
-        appContext.SaveChanges();
-        return Ok(new { message = "Update role success" });
+            appContext.RolePermissions.AddRange(newPermission);
+
+            roldRoleObj.roleName = roleObj.roleName;
+            roldRoleObj.roleDescription = roleObj.roleDescription;
+            appContext.Roles.Update(roldRoleObj);
+            await appContext.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return Ok(new { message = "Update role successfully." });
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = ex.Message });
+        }
     }
 
     [HttpDelete()]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "AdminOnly")]
 
-    public IActionResult DeleteRole([FromBody] DeleteIdListRequest req)
+    public async Task<IActionResult> DeleteRole([FromBody] DeleteIdListRequest req)
     {
-        if (req.idList == null || req.idList.Count == 0)
+        if (req.idList == null || !req.idList.Any())
         {
             return BadRequest(new { message = ErrorMessage.REQ_REQUIRE });
         }
 
-        // Example: Delete from DB
-        var friends = appContext.Friend.Where(f => req.idList.Contains(f.id)).ToList();
-        appContext.Friend.RemoveRange(friends);
-        appContext.SaveChanges();
+        using var transaction = await appContext.Database.BeginTransactionAsync();
 
-        return Ok(new { message = "Deleted role successfully." });
+        try
+        {
+            var permissionDelete = appContext.RolePermissions.Where(e => req.idList.Contains(e.roleID)).ToList();
+            appContext.RolePermissions.RemoveRange(permissionDelete);
+            var roleDelete = appContext.Roles.Where(e => req.idList.Contains(e.roleID)).ToList();
+            appContext.Roles.RemoveRange(roleDelete);
+            await appContext.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return Ok(new { message = "Deleted role successfully." });
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = ex.Message });
+        }
     }
-
 }
